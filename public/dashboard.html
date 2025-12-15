@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart Door IoT</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f7f6;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info span {
+            font-size: 14px;
+        }
+
+        .role-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .nav {
+            background: white;
+            padding: 10px 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: #666;
+            padding: 10px 20px;
+            margin-right: 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .status-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .status-card i {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .status-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .status-card .label {
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .control-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .control-panel h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-open {
+            background: #28a745;
+        }
+
+        .btn-close {
+            background: #dc3545;
+        }
+
+        .btn-auto {
+            background: #17a2b8;
+        }
+
+        .btn-manual {
+            background: #6c757d;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .mode-active {
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.5);
+        }
+
+        .fire-warning {
+            background: #dc3545;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .mqtt-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mqtt-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #dc3545;
+        }
+
+        .mqtt-dot.connected {
+            background: #28a745;
+        }
+
+        .guest-notice {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1><i class="fas fa-door-open"></i> Smart Door IoT</h1>
+        <div class="user-info">
+            <div class="mqtt-status">
+                <div class="mqtt-dot" id="mqttDot"></div>
+                <span id="mqttStatus">MQTT</span>
+            </div>
+            <span id="userEmail">Loading...</span>
+            <span class="role-badge" id="userRole">-</span>
+            <button class="btn-logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Thoat
+            </button>
+        </div>
+    </div>
+
+    <div class="nav">
+        <a href="/dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="/report"><i class="fas fa-chart-bar"></i> Bao Cao</a>
+        <a href="/config" id="configLink"><i class="fas fa-cog"></i> Cai Dat</a>
+    </div>
+
+    <div class="container">
+        <div class="fire-warning" id="fireWarning">
+            <i class="fas fa-fire"></i> CANH BAO CHAY! CUA DA TU DONG MO!
+        </div>
+
+        <div class="guest-notice" id="guestNotice" style="display:none;">
+            <i class="fas fa-info-circle"></i> Ban dang xem voi quyen Guest. Chi Admin moi co the dieu khien cua.
+        </div>
+
+        <div class="status-grid">
+            <div class="status-card">
+                <i class="fas fa-door-open" style="color: #667eea;"></i>
+                <div class="value" id="doorStatus">--</div>
+                <div class="label">Trang Thai Cua</div>
+            </div>
+            <div class="status-card">
+                <i class="fas fa-ruler" style="color: #28a745;"></i>
+                <div class="value"><span id="distance">--</span> cm</div>
+                <div class="label">Khoang Cach</div>
+            </div>
+            <div class="status-card">
+                <i class="fas fa-cogs" style="color: #17a2b8;"></i>
+                <div class="value" id="currentMode">--</div>
+                <div class="label">Che Do</div>
+            </div>
+            <div class="status-card">
+                <i class="fas fa-fire" style="color: #dc3545;"></i>
+                <div class="value" id="fireStatus">An Toan</div>
+                <div class="label">Bao Chay</div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <h2><i class="fas fa-gamepad"></i> Dieu Khien</h2>
+
+            <div class="btn-group" style="margin-bottom: 20px;">
+                <button class="btn btn-auto" id="btnAuto" onclick="setMode('AUTO')">
+                    <i class="fas fa-robot"></i> Tu Dong
+                </button>
+                <button class="btn btn-manual" id="btnManual" onclick="setMode('MANUAL')">
+                    <i class="fas fa-hand-paper"></i> Thu Cong
+                </button>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-open" id="btnOpen" onclick="sendCommand('OPEN')">
+                    <i class="fas fa-door-open"></i> MO CUA
+                </button>
+                <button class="btn btn-close" id="btnClose" onclick="sendCommand('CLOSE')">
+                    <i class="fas fa-door-closed"></i> DONG CUA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.origin;
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        // Check auth
+        if (!token) {
+            window.location.href = '/';
+        }
+
+        // Display user info
+        document.getElementById('userEmail').textContent = user.email || '';
+        document.getElementById('userRole').textContent = user.role === 'admin' ? 'Admin' : 'Guest';
+
+        // Hide controls for guests
+        if (user.role !== 'admin') {
+            document.getElementById('guestNotice').style.display = 'block';
+            document.getElementById('btnOpen').disabled = true;
+            document.getElementById('btnClose').disabled = true;
+            document.getElementById('btnAuto').disabled = true;
+            document.getElementById('btnManual').disabled = true;
+            document.getElementById('configLink').style.display = 'none';
+        }
+
+        // MQTT Connection
+        const mqttClient = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
+            clientId: 'web-' + Math.random().toString(16).substr(2, 8)
+        });
+
+        mqttClient.on('connect', () => {
+            document.getElementById('mqttDot').classList.add('connected');
+            document.getElementById('mqttStatus').textContent = 'MQTT OK';
+
+            mqttClient.subscribe('smarthome/sensor/distance');
+            mqttClient.subscribe('smarthome/status/door');
+            mqttClient.subscribe('smarthome/alarm/fire');
+            mqttClient.subscribe('smarthome/settings/mode');
+        });
+
+        mqttClient.on('message', (topic, message) => {
+            const msg = message.toString();
+
+            if (topic === 'smarthome/sensor/distance') {
+                document.getElementById('distance').textContent = msg;
+            }
+            else if (topic === 'smarthome/status/door') {
+                document.getElementById('doorStatus').textContent = msg === 'OPEN' ? 'MO' : 'DONG';
+                document.getElementById('doorStatus').style.color = msg === 'OPEN' ? '#28a745' : '#dc3545';
+            }
+            else if (topic === 'smarthome/alarm/fire') {
+                const isFire = msg === 'ON';
+                document.getElementById('fireWarning').style.display = isFire ? 'block' : 'none';
+                document.getElementById('fireStatus').textContent = isFire ? 'NGUY HIEM!' : 'An Toan';
+                document.getElementById('fireStatus').style.color = isFire ? '#dc3545' : '#28a745';
+            }
+            else if (topic === 'smarthome/settings/mode') {
+                updateModeUI(msg);
+            }
+        });
+
+        function updateModeUI(mode) {
+            document.getElementById('currentMode').textContent = mode === 'AUTO' ? 'Tu Dong' : 'Thu Cong';
+            document.getElementById('btnAuto').classList.toggle('mode-active', mode === 'AUTO');
+            document.getElementById('btnManual').classList.toggle('mode-active', mode === 'MANUAL');
+        }
+
+        async function sendCommand(cmd) {
+            try {
+                const res = await fetch(`${API_URL}/api/door/command`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ command: cmd })
+                });
+
+                if (!res.ok) {
+                    const data = await res.json();
+                    alert(data.message || 'Loi gui lenh');
+                }
+            } catch (error) {
+                alert('Loi ket noi server');
+            }
+        }
+
+        async function setMode(mode) {
+            try {
+                const res = await fetch(`${API_URL}/api/door/mode`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ mode })
+                });
+
+                if (res.ok) {
+                    updateModeUI(mode);
+                } else {
+                    const data = await res.json();
+                    alert(data.message || 'Loi doi che do');
+                }
+            } catch (error) {
+                alert('Loi ket noi server');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+
+        // Load initial status
+        async function loadStatus() {
+            try {
+                const res = await fetch(`${API_URL}/api/status`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const status = await res.json();
+                    document.getElementById('doorStatus').textContent = status.door === 'OPEN' ? 'MO' : 'DONG';
+                    document.getElementById('distance').textContent = status.distance || 0;
+                    updateModeUI(status.mode || 'AUTO');
+                }
+            } catch (error) {
+                console.error('Error loading status:', error);
+            }
+        }
+
+        loadStatus();
+    </script>
+</body>
+
+</html>
