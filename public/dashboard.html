@@ -237,67 +237,67 @@
             <span id="userEmail">Loading...</span>
             <span class="role-badge" id="userRole">-</span>
             <button class="btn-logout" onclick="logout()">
-                <i class="fas fa-sign-out-alt"></i> Thoat
+                <i class="fas fa-sign-out-alt"></i> Thoát
             </button>
         </div>
     </div>
 
     <div class="nav">
         <a href="/dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-        <a href="/report"><i class="fas fa-chart-bar"></i> Bao Cao</a>
-        <a href="/config" id="configLink"><i class="fas fa-cog"></i> Cai Dat</a>
+        <a href="/report"><i class="fas fa-chart-bar"></i> Báo Cáo</a>
+        <a href="/config" id="configLink"><i class="fas fa-cog"></i> Cài Đặt</a>
     </div>
 
     <div class="container">
         <div class="fire-warning" id="fireWarning">
-            <i class="fas fa-fire"></i> CANH BAO CHAY! CUA DA TU DONG MO!
+            <i class="fas fa-fire"></i> CẢNH BÁO CHÁY! CỬA ĐÃ TỰ ĐỘNG MỞ!
         </div>
 
         <div class="guest-notice" id="guestNotice" style="display:none;">
-            <i class="fas fa-info-circle"></i> Ban dang xem voi quyen Guest. Chi Admin moi co the dieu khien cua.
+            <i class="fas fa-info-circle"></i> Bạn đang xem với quyền Guest. Chỉ Admin mới có thể điều khiển cửa.
         </div>
 
         <div class="status-grid">
             <div class="status-card">
                 <i class="fas fa-door-open" style="color: #667eea;"></i>
                 <div class="value" id="doorStatus">--</div>
-                <div class="label">Trang Thai Cua</div>
+                <div class="label">Trạng Thái Cửa</div>
             </div>
             <div class="status-card">
                 <i class="fas fa-ruler" style="color: #28a745;"></i>
                 <div class="value"><span id="distance">--</span> cm</div>
-                <div class="label">Khoang Cach</div>
+                <div class="label">Khoảng Cách</div>
             </div>
             <div class="status-card">
                 <i class="fas fa-cogs" style="color: #17a2b8;"></i>
                 <div class="value" id="currentMode">--</div>
-                <div class="label">Che Do</div>
+                <div class="label">Chế Độ</div>
             </div>
             <div class="status-card">
                 <i class="fas fa-fire" style="color: #dc3545;"></i>
-                <div class="value" id="fireStatus">An Toan</div>
-                <div class="label">Bao Chay</div>
+                <div class="value" id="fireStatus">An Toàn</div>
+                <div class="label">Báo Cháy</div>
             </div>
         </div>
 
         <div class="control-panel">
-            <h2><i class="fas fa-gamepad"></i> Dieu Khien</h2>
+            <h2><i class="fas fa-gamepad"></i> Điều Khiển</h2>
 
             <div class="btn-group" style="margin-bottom: 20px;">
                 <button class="btn btn-auto" id="btnAuto" onclick="setMode('AUTO')">
-                    <i class="fas fa-robot"></i> Tu Dong
+                    <i class="fas fa-robot"></i> Tự Động
                 </button>
                 <button class="btn btn-manual" id="btnManual" onclick="setMode('MANUAL')">
-                    <i class="fas fa-hand-paper"></i> Thu Cong
+                    <i class="fas fa-hand-paper"></i> Thủ Công
                 </button>
             </div>
 
             <div class="btn-group">
                 <button class="btn btn-open" id="btnOpen" onclick="sendCommand('OPEN')">
-                    <i class="fas fa-door-open"></i> MO CUA
+                    <i class="fas fa-door-open"></i> MỞ CỬA
                 </button>
                 <button class="btn btn-close" id="btnClose" onclick="sendCommand('CLOSE')">
-                    <i class="fas fa-door-closed"></i> DONG CUA
+                    <i class="fas fa-door-closed"></i> ĐÓNG CỬA
                 </button>
             </div>
         </div>
@@ -349,13 +349,13 @@
                 document.getElementById('distance').textContent = msg;
             }
             else if (topic === 'smarthome/status/door') {
-                document.getElementById('doorStatus').textContent = msg === 'OPEN' ? 'MO' : 'DONG';
+                document.getElementById('doorStatus').textContent = msg === 'OPEN' ? 'MỞ' : 'ĐÓNG';
                 document.getElementById('doorStatus').style.color = msg === 'OPEN' ? '#28a745' : '#dc3545';
             }
             else if (topic === 'smarthome/alarm/fire') {
                 const isFire = msg === 'ON';
                 document.getElementById('fireWarning').style.display = isFire ? 'block' : 'none';
-                document.getElementById('fireStatus').textContent = isFire ? 'NGUY HIEM!' : 'An Toan';
+                document.getElementById('fireStatus').textContent = isFire ? 'NGUY HIỂM!' : 'An Toàn';
                 document.getElementById('fireStatus').style.color = isFire ? '#dc3545' : '#28a745';
             }
             else if (topic === 'smarthome/settings/mode') {
@@ -364,7 +364,7 @@
         });
 
         function updateModeUI(mode) {
-            document.getElementById('currentMode').textContent = mode === 'AUTO' ? 'Tu Dong' : 'Thu Cong';
+            document.getElementById('currentMode').textContent = mode === 'AUTO' ? 'Tự Động' : 'Thủ Công';
             document.getElementById('btnAuto').classList.toggle('mode-active', mode === 'AUTO');
             document.getElementById('btnManual').classList.toggle('mode-active', mode === 'MANUAL');
         }
@@ -382,10 +382,10 @@
 
                 if (!res.ok) {
                     const data = await res.json();
-                    alert(data.message || 'Loi gui lenh');
+                    alert(data.message || 'Lỗi gửi lệnh');
                 }
             } catch (error) {
-                alert('Loi ket noi server');
+                alert('Lỗi kết nối server');
             }
         }
 
@@ -404,10 +404,10 @@
                     updateModeUI(mode);
                 } else {
                     const data = await res.json();
-                    alert(data.message || 'Loi doi che do');
+                    alert(data.message || 'Lỗi đổi chế độ');
                 }
             } catch (error) {
-                alert('Loi ket noi server');
+                alert('Lỗi kết nối server');
             }
         }
 
@@ -425,7 +425,7 @@
                 });
                 if (res.ok) {
                     const status = await res.json();
-                    document.getElementById('doorStatus').textContent = status.door === 'OPEN' ? 'MO' : 'DONG';
+                    document.getElementById('doorStatus').textContent = status.door === 'OPEN' ? 'MỞ' : 'ĐÓNG';
                     document.getElementById('distance').textContent = status.distance || 0;
                     updateModeUI(status.mode || 'AUTO');
                 }

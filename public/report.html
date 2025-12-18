@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bao Cao - Smart Door IoT</title>
+    <title>Báo Cáo - Smart Door IoT</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -186,66 +186,66 @@
 
 <body>
     <div class="header">
-        <h1><i class="fas fa-chart-bar"></i> Bao Cao Thong Ke</h1>
+        <h1><i class="fas fa-chart-bar"></i> Báo Cáo Thống Kê</h1>
         <button class="btn-logout" onclick="logout()">
-            <i class="fas fa-sign-out-alt"></i> Thoat
+            <i class="fas fa-sign-out-alt"></i> Thoát
         </button>
     </div>
 
     <div class="nav">
         <a href="/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-        <a href="/report" class="active"><i class="fas fa-chart-bar"></i> Bao Cao</a>
-        <a href="/config" id="configLink"><i class="fas fa-cog"></i> Cai Dat</a>
+        <a href="/report" class="active"><i class="fas fa-chart-bar"></i> Báo Cáo</a>
+        <a href="/config" id="configLink"><i class="fas fa-cog"></i> Cài Đặt</a>
     </div>
 
     <div class="container">
         <div class="filter-row">
-            <button class="filter-btn active" onclick="loadReport('weekly')">7 Ngay Gan Nhat</button>
-            <button class="filter-btn" onclick="loadReport('monthly')">30 Ngay</button>
+            <button class="filter-btn active" onclick="loadReport('weekly')">7 Ngày Gần Nhất</button>
+            <button class="filter-btn" onclick="loadReport('monthly')">30 Ngày</button>
         </div>
 
         <div class="stats-grid">
             <div class="stat-card">
                 <i class="fas fa-door-open" style="color: #28a745;"></i>
                 <div class="value" id="totalOpen">0</div>
-                <div class="label">Lan Mo Cua</div>
+                <div class="label">Lần Mở Cửa</div>
             </div>
             <div class="stat-card">
                 <i class="fas fa-door-closed" style="color: #dc3545;"></i>
                 <div class="value" id="totalClose">0</div>
-                <div class="label">Lan Dong Cua</div>
+                <div class="label">Lần Đóng Cửa</div>
             </div>
             <div class="stat-card">
                 <i class="fas fa-fire" style="color: #f39c12;"></i>
                 <div class="value" id="totalFire">0</div>
-                <div class="label">Canh Bao Chay</div>
+                <div class="label">Cảnh Báo Cháy</div>
             </div>
             <div class="stat-card">
                 <i class="fas fa-clock" style="color: #667eea;"></i>
                 <div class="value" id="peakHour">--</div>
-                <div class="label">Gio Cao Diem</div>
+                <div class="label">Giờ Cao Điểm</div>
             </div>
         </div>
 
         <div class="chart-container">
-            <h2><i class="fas fa-chart-line"></i> Bieu Do Hoat Dong</h2>
+            <h2><i class="fas fa-chart-line"></i> Biểu Đồ Hoạt Động</h2>
             <canvas id="activityChart" height="100"></canvas>
         </div>
 
         <div class="table-container">
-            <h2><i class="fas fa-history"></i> Lich Su Gan Day</h2>
+            <h2><i class="fas fa-history"></i> Lịch Sử Gần Đây</h2>
             <table>
                 <thead>
                     <tr>
-                        <th>Thoi Gian</th>
-                        <th>Hanh Dong</th>
-                        <th>Che Do</th>
-                        <th>Nguon</th>
+                        <th>Thời Gian</th>
+                        <th>Hành Động</th>
+                        <th>Chế Độ</th>
+                        <th>Nguồn</th>
                     </tr>
                 </thead>
                 <tbody id="historyTable">
                     <tr>
-                        <td colspan="4" style="text-align:center;">Dang tai...</td>
+                        <td colspan="4" style="text-align:center;">Đang tải...</td>
                     </tr>
                 </tbody>
             </table>
@@ -315,7 +315,7 @@
             const tbody = document.getElementById('historyTable');
 
             if (!history || history.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Khong co du lieu</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Không có dữ liệu</td></tr>';
                 return;
             }
 
@@ -325,18 +325,18 @@
 
                 if (h.action === 'OPEN') {
                     actionClass = 'tag-open';
-                    actionText = 'MO CUA';
+                    actionText = 'MỞ CỬA';
                 } else if (h.action === 'CLOSE') {
                     actionClass = 'tag-close';
-                    actionText = 'DONG CUA';
+                    actionText = 'ĐÓNG CỬA';
                 } else if (h.action === 'FIRE_ALARM') {
                     actionClass = 'tag-fire';
-                    actionText = 'BAO CHAY';
+                    actionText = 'BÁO CHÁY';
                 }
 
                 const time = new Date(h.timestamp).toLocaleString('vi-VN');
-                const mode = h.mode === 'AUTO' ? 'Tu Dong' : 'Thu Cong';
-                const source = h.triggeredBy === 'web' ? 'Web' : (h.triggeredBy === 'fire' ? 'Bao chay' : 'Cam bien');
+                const mode = h.mode === 'AUTO' ? 'Tự Động' : 'Thủ Công';
+                const source = h.triggeredBy === 'web' ? 'Web' : (h.triggeredBy === 'fire' ? 'Báo cháy' : 'Cảm biến');
 
                 return `<tr>
                     <td>${time}</td>
@@ -364,14 +364,14 @@
                     labels: labels,
                     datasets: [
                         {
-                            label: 'Mo Cua',
+                            label: 'Mở Cửa',
                             data: openData,
                             backgroundColor: 'rgba(40, 167, 69, 0.7)',
                             borderColor: 'rgba(40, 167, 69, 1)',
                             borderWidth: 1
                         },
                         {
-                            label: 'Dong Cua',
+                            label: 'Đóng Cửa',
                             data: closeData,
                             backgroundColor: 'rgba(220, 53, 69, 0.7)',
                             borderColor: 'rgba(220, 53, 69, 1)',

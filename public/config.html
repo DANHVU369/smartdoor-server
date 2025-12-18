@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cai Dat - Smart Door IoT</title>
+    <title>Cài Đặt - Smart Door IoT</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         * {
@@ -189,21 +189,21 @@
 
 <body>
     <div class="header">
-        <h1><i class="fas fa-cog"></i> Cai Dat He Thong</h1>
+        <h1><i class="fas fa-cog"></i> Cài Đặt Hệ Thống</h1>
         <button class="btn-logout" onclick="logout()">
-            <i class="fas fa-sign-out-alt"></i> Thoat
+            <i class="fas fa-sign-out-alt"></i> Thoát
         </button>
     </div>
 
     <div class="nav">
         <a href="/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-        <a href="/report"><i class="fas fa-chart-bar"></i> Bao Cao</a>
-        <a href="/config" class="active"><i class="fas fa-cog"></i> Cai Dat</a>
+        <a href="/report"><i class="fas fa-chart-bar"></i> Báo Cáo</a>
+        <a href="/config" class="active"><i class="fas fa-cog"></i> Cài Đặt</a>
     </div>
 
     <div class="container">
         <div class="card">
-            <h2><i class="fas fa-user-plus"></i> Them Nguoi Dung Moi</h2>
+            <h2><i class="fas fa-user-plus"></i> Thêm Người Dùng Mới</h2>
 
             <div class="success-msg" id="successMsg"></div>
             <div class="error-msg" id="errorMsg"></div>
@@ -214,31 +214,31 @@
                     <input type="email" id="newEmail" placeholder="email@example.com" required>
                 </div>
                 <div class="form-group">
-                    <label>Mat Khau</label>
-                    <input type="password" id="newPassword" placeholder="Nhap mat khau" required>
+                    <label>Mật Khẩu</label>
+                    <input type="password" id="newPassword" placeholder="Nhập mật khẩu" required>
                 </div>
                 <div class="form-group">
-                    <label>Phan Quyen</label>
+                    <label>Phân Quyền</label>
                     <select id="newRole">
-                        <option value="guest">Guest (Chi xem)</option>
-                        <option value="admin">Admin (Toan quyen)</option>
+                        <option value="guest">Guest (Chỉ xem)</option>
+                        <option value="admin">Admin (Toàn quyền)</option>
                     </select>
                 </div>
                 <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> Them Nguoi Dung
+                    <i class="fas fa-plus"></i> Thêm Người Dùng
                 </button>
             </form>
         </div>
 
         <div class="card">
-            <h2><i class="fas fa-users"></i> Danh Sach Nguoi Dung</h2>
+            <h2><i class="fas fa-users"></i> Danh Sách Người Dùng</h2>
             <div class="user-list" id="userList">
-                Dang tai...
+                Đang tải...
             </div>
         </div>
 
         <div class="card">
-            <h2><i class="fas fa-info-circle"></i> Thong Tin He Thong</h2>
+            <h2><i class="fas fa-info-circle"></i> Thông Tin Hệ Thống</h2>
             <p><strong>MQTT Broker:</strong> broker.hivemq.com</p>
             <p><strong>Database:</strong> MongoDB Atlas</p>
             <p><strong>Server:</strong> Render.com</p>
@@ -256,7 +256,7 @@
 
         // Only admin can access this page
         if (user.role !== 'admin') {
-            alert('Chi Admin moi co quyen truy cap trang nay');
+            alert('Chỉ Admin mới có quyền truy cập trang này');
             window.location.href = '/dashboard';
         }
 
@@ -279,7 +279,7 @@
             const container = document.getElementById('userList');
 
             if (!users || users.length === 0) {
-                container.innerHTML = 'Khong co nguoi dung';
+                container.innerHTML = 'Không có người dùng';
                 return;
             }
 
@@ -319,16 +319,16 @@
                 const data = await res.json();
 
                 if (res.ok) {
-                    successMsg.textContent = 'Da them nguoi dung thanh cong!';
+                    successMsg.textContent = 'Đã thêm người dùng thành công!';
                     successMsg.style.display = 'block';
                     document.getElementById('addUserForm').reset();
                     loadUsers();
                 } else {
-                    errorMsg.textContent = data.message || 'Loi them nguoi dung';
+                    errorMsg.textContent = data.message || 'Lỗi thêm người dùng';
                     errorMsg.style.display = 'block';
                 }
             } catch (error) {
-                errorMsg.textContent = 'Loi ket noi server';
+                errorMsg.textContent = 'Lỗi kết nối server';
                 errorMsg.style.display = 'block';
             }
         });

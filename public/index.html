@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dang Nhap - Smart Door IoT</title>
+    <title>Đăng Nhập - Smart Door IoT</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         * {
@@ -119,16 +119,16 @@
         <form id="loginForm">
             <div class="form-group">
                 <label><i class="fas fa-envelope"></i> Email</label>
-                <input type="email" id="email" placeholder="Nhap email" required>
+                <input type="email" id="email" placeholder="Nhập email" required>
             </div>
 
             <div class="form-group">
-                <label><i class="fas fa-lock"></i> Mat khau</label>
-                <input type="password" id="password" placeholder="Nhap mat khau" required>
+                <label><i class="fas fa-lock"></i> Mật khẩu</label>
+                <input type="password" id="password" placeholder="Nhập mật khẩu" required>
             </div>
 
             <button type="submit" class="btn-login">
-                <i class="fas fa-sign-in-alt"></i> Dang Nhap
+                <i class="fas fa-sign-in-alt"></i> Đăng Nhập
             </button>
         </form>
 
@@ -165,11 +165,11 @@
                     }));
                     window.location.href = '/dashboard';
                 } else {
-                    errorMsg.textContent = data.message || 'Dang nhap that bai';
+                    errorMsg.textContent = data.message || 'Đăng nhập thất bại';
                     errorMsg.style.display = 'block';
                 }
             } catch (error) {
-                errorMsg.textContent = 'Loi ket noi server';
+                errorMsg.textContent = 'Lỗi kết nối server';
                 errorMsg.style.display = 'block';
             }
         });
