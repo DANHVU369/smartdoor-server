@@ -268,8 +268,14 @@
 
         async function loadReport(type) {
             // Update buttons
-            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                // Set active based on type instead of event
+                if ((type === 'weekly' && btn.textContent.includes('7')) ||
+                    (type === 'monthly' && btn.textContent.includes('30'))) {
+                    btn.classList.add('active');
+                }
+            });
 
             try {
                 const res = await fetch(`${API_URL}/api/report/${type}`, {
